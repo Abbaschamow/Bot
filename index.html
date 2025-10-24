@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeleMine - Telegram Mining App</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <style>
+        :root {
+            --primary-color: #0088cc;
+            --secondary-color: #f0f0f0;
+            --accent-color: #ff6b00;
+            --text-color: #333;
+            --light-text: #777;
+            --border-color: #e0e0e0;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --error-color: #f44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0077b3;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--error-color);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .main-content {
+            margin-top: 30px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        .mining-section {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .mining-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: var(--secondary-color);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th, .table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table th {
+            background-color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .user-list {
+            list-style: none;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light-text);
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 500;
+        }
+
+        .user-details {
+            font-size: 0.8rem;
+            color: var(--light-text);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background-color: #e8f5e9;
+            color: var(--success-color);
+        }
+
+        .badge-warning {
+            background-color: #fff3e0;
+            color: var(--warning-color);
+        }
+
+        .badge-danger {
+            background-color: #ffebee;
+            color: var(--error-color);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--light-text);
+        }
+
+        footer {
+            background-color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: var(--light-text);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .copyright {
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .auth-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <i>⚡</i>
+                    <span>TeleMine</span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#" id="user-dashboard-link">User Dashboard</a></li>
+                    <li><a href="#" id="admin-panel-link" class="hidden">Admin Panel</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <button id="login-btn" class="btn btn-outline">Login</button>
+                    <button id="register-btn" class="btn btn-primary">Register</button>
+                    <button id="logout-btn" class="btn btn-outline hidden">Logout</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-content">
+            <!-- User Dashboard -->
+            <div id="user-dashboard">
+                <h1 class="page-title">Telegram Mining Dashboard</h1>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Balance</div>
+                        <div class="stat-value" id="total-balance">0 TLM</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Today's Earnings</div>
+                        <div class="stat-value" id="today-earnings">0 TLM</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Referrals</div>
+                        <div class="stat-value" id="referral-count">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Mining Speed</div>
+                        <div class="stat-value" id="mining-speed">1 TLM/h</div>
+                    </div>
+                </div>
+
+                <div class="mining-section">
+                    <h2>Telegram Mining</h2>
+                    <p>Click the button below to start mining TLM tokens</p>
+                    <div class="mining-display" id="mining-display">0 TLM</div>
+                    <div class="progress-bar">
+                        <div class="progress" id="mining-progress"></div>
+                    </div>
+                    <button id="start-mining" class="btn btn-primary">Start Mining</button>
+                    <button id="stop-mining" class="btn btn-outline hidden">Stop Mining</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Earnings</h3>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="earnings-table">
+                            <!-- Earnings data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Referral Program</h3>
+                    </div>
+                    <p>Invite friends and earn 10% of their mining rewards!</p>
+                    <div class="form-group">
+                        <label class="form-label">Your Referral Link</label>
+                        <input type="text" class="form-control" id="referral-link" readonly>
+                        <button id="copy-link" class="btn btn-outline" style="margin-top: 10px; width: 100%;">Copy Link</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Withdraw Earnings</h3>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amount (TLM)</label>
+                        <input type="number" class="form-control" id="withdraw-amount" min="100">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Wallet Address</label>
+                        <input type="text" class="form-control" id="wallet-address">
+                    </div>
+                    <button id="withdraw-btn" class="btn btn-primary" style="width: 100%;">Withdraw</button>
+                </div>
+            </div>
+
+            <!-- Admin Panel -->
+            <div id="admin-panel" class="hidden">
+                <h1 class="page-title">Admin Panel</h1>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">System Statistics</h3>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Users</div>
+                            <div class="stat-value" id="total-users">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Active Miners</div>
+                            <div class="stat-value" id="active-miners">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total TLM Mined</div>
+                            <div class="stat-value" id="total-mined">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">System Balance</div>
+                            <div class="stat-value" id="system-balance">0 TLM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">User Management</h3>
+                        <button id="add-user-btn" class="btn btn-primary">Add User</button>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table">
+                            <!-- Users data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Withdrawal Requests</h3>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Amount</th>
+                                <th>Wallet</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="withdrawals-table">
+                            <!-- Withdrawals data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">System Settings</h3>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mining Rate (TLM per hour)</label>
+                        <input type="number" class="form-control" id="mining-rate" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Referral Bonus (%)</label>
+                        <input type="number" class="form-control" id="referral-bonus" value="10">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Withdrawal Minimum (TLM)</label>
+                        <input type="number" class="form-control" id="withdrawal-min" value="100">
+                    </div>
+                    <button id="save-settings" class="btn btn-primary">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">
+                    <i>⚡</i>
+                    <span>TeleMine</span>
+                </div>
+                <ul class="footer-links">
+                    <li><a href="#">About</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Terms</a></li>
+                    <li><a href="#">Privacy</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+                <div class="copyright">
+                    &copy; 2023 TeleMine. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Login</h3>
+                <button class="close-btn" id="close-login">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" id="login-email">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-control" id="login-password">
+            </div>
+            <button id="submit-login" class="btn btn-primary" style="width: 100%;">Login</button>
+            <p style="text-align: center; margin-top: 15px;">
+                Don't have an account? <a href="#" id="show-register">Register</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Register</h3>
+                <button class="close-btn" id="close-register">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" class="form-control" id="register-username">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" id="register-email">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-control" id="register-password">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Referral Code (Optional)</label>
+                <input type="text" class="form-control" id="register-referral">
+            </div>
+            <button id="submit-register" class="btn btn-primary" style="width: 100%;">Register</button>
+            <p style="text-align: center; margin-top: 15px;">
+                Already have an account? <a href="#" id="show-login">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Firebase Configuration and App Logic -->
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "your-api-key",
+            authDomain: "your-auth-domain",
+            projectId: "your-project-id",
+            storageBucket: "your-storage-bucket",
+            messagingSenderId: "your-sender-id",
+            appId: "your-app-id"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const rdb = firebase.database();
+
+        // App state
+        let currentUser = null;
+        let isMining = false;
+        let miningInterval = null;
+        let miningStartTime = null;
+        let userData = null;
+        let systemSettings = {
+            miningRate: 1,
+            referralBonus: 10,
+            withdrawalMin: 100
+        };
+
+        // DOM Elements
+        const loginBtn = document.getElementById('login-btn');
+        const registerBtn = document.getElementById('register-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const loginModal = document.getElementById('login-modal');
+        const registerModal = document.getElementById('register-modal');
+        const closeLogin = document.getElementById('close-login');
+        const closeRegister = document.getElementById('close-register');
+        const submitLogin = document.getElementById('submit-login');
+        const submitRegister = document.getElementById('submit-register');
+        const showRegister = document.getElementById('show-register');
+        const showLogin = document.getElementById('show-login');
+        const adminPanelLink = document.getElementById('admin-panel-link');
+        const userDashboardLink = document.getElementById('user-dashboard-link');
+        const userDashboard = document.getElementById('user-dashboard');
+        const adminPanel = document.getElementById('admin-panel');
+        const startMiningBtn = document.getElementById('start-mining');
+        const stopMiningBtn = document.getElementById('stop-mining');
+        const miningDisplay = document.getElementById('mining-display');
+        const miningProgress = document.getElementById('mining-progress');
+        const totalBalanceEl = document.getElementById('total-balance');
+        const todayEarningsEl = document.getElementById('today-earnings');
+        const referralCountEl = document.getElementById('referral-count');
+        const miningSpeedEl = document.getElementById('mining-speed');
+        const earningsTable = document.getElementById('earnings-table');
+        const referralLink = document.getElementById('referral-link');
+        const copyLinkBtn = document.getElementById('copy-link');
+        const withdrawBtn = document.getElementById('withdraw-btn');
+
+        // Admin elements
+        const totalUsersEl = document.getElementById('total-users');
+        const activeMinersEl = document.getElementById('active-miners');
+        const totalMinedEl = document.getElementById('total-mined');
+        const systemBalanceEl = document.getElementById('system-balance');
+        const usersTable = document.getElementById('users-table');
+        const withdrawalsTable = document.getElementById('withdrawals-table');
+        const addUserBtn = document.getElementById('add-user-btn');
+        const miningRateInput = document.getElementById('mining-rate');
+        const referralBonusInput = document.getElementById('referral-bonus');
+        const withdrawalMinInput = document.getElementById('withdrawal-min');
+        const saveSettingsBtn = document.getElementById('save-settings');
+
+        // Event Listeners
+        loginBtn.addEventListener('click', () => loginModal.classList.remove('hidden'));
+        registerBtn.addEventListener('click', () => registerModal.classList.remove('hidden'));
+        logoutBtn.addEventListener('click', handleLogout);
+        closeLogin.addEventListener('click', () => loginModal.classList.add('hidden'));
+        closeRegister.addEventListener('click', () => registerModal.classList.add('hidden'));
+        showRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginModal.classList.add('hidden');
+            registerModal.classList.remove('hidden');
+        });
+        showLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerModal.classList.add('hidden');
+            loginModal.classList.remove('hidden');
+        });
+        submitLogin.addEventListener('click', handleLogin);
+        submitRegister.addEventListener('click', handleRegister);
+        startMiningBtn.addEventListener('click', startMining);
+        stopMiningBtn.addEventListener('click', stopMining);
+        copyLinkBtn.addEventListener('click', copyReferralLink);
+        withdrawBtn.addEventListener('click', handleWithdrawal);
+        adminPanelLink.addEventListener('click', showAdminPanel);
+        userDashboardLink.addEventListener('click', showUserDashboard);
+        addUserBtn.addEventListener('click', addUser);
+        saveSettingsBtn.addEventListener('click', saveSettings);
+
+        // Firebase Auth State Observer
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                currentUser = user;
+                await loadUserData(user.uid);
+                updateUIForUser();
+                
+                // Check if user is admin
+                if (user.email === 'admin@telemining.com') {
+                    adminPanelLink.classList.remove('hidden');
+                    loadAdminData();
+                }
+            } else {
+                currentUser = null;
+                userData = null;
+                updateUIForGuest();
+            }
+        });
+
+        // Functions
+        async function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                loginModal.classList.add('hidden');
+                showSuccessMessage('Login successful!');
+            } catch (error) {
+                showErrorMessage('Login failed: ' + error.message);
+            }
+        }
+
+        async function handleRegister() {
+            const username = document.getElementById('register-username').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const referralCode = document.getElementById('register-referral').value;
+            
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                // Create user document in Firestore
+                await db.collection('users').doc(user.uid).set({
+                    username: username,
+                    email: email,
+                    balance: 0,
+                    totalMined: 0,
+                    referralCode: generateReferralCode(),
+                    referredBy: referralCode || null,
+                    joinDate: new Date(),
+                    isActive: true,
+                    lastMiningStart: null,
+                    isMining: false
+                });
+                
+                // If referred by someone, update their referral count
+                if (referralCode) {
+                    const referrerQuery = await db.collection('users').where('referralCode', '==', referralCode).get();
+                    if (!referrerQuery.empty) {
+                        const referrerDoc = referrerQuery.docs[0];
+                        await db.collection('users').doc(referrerDoc.id).update({
+                            referralCount: firebase.firestore.FieldValue.increment(1)
+                        });
+                    }
+                }
+                
+                registerModal.classList.add('hidden');
+                showSuccessMessage('Registration successful!');
+            } catch (error) {
+                showErrorMessage('Registration failed: ' + error.message);
+            }
+        }
+
+        async function handleLogout() {
+            if (isMining) {
+                stopMining();
+            }
+            await auth.signOut();
+            showSuccessMessage('Logged out successfully!');
+        }
+
+        async function loadUserData(uid) {
+            const userDoc = await db.collection('users').doc(uid).get();
+            if (userDoc.exists) {
+                userData = userDoc.data();
+                userData.id = uid;
+                
+                // Update UI with user data
+                totalBalanceEl.textContent = userData.balance + ' TLM';
+                todayEarningsEl.textContent = '0 TLM';
+                referralCountEl.textContent = userData.referralCount || 0;
+                miningSpeedEl.textContent = systemSettings.miningRate + ' TLM/h';
+                
+                // Set referral link
+                referralLink.value = window.location.origin + '?ref=' + userData.referralCode;
+                
+                // Load earnings history
+                loadEarningsHistory(uid);
+                
+                // Check if user was mining before logout
+                if (userData.isMining && userData.lastMiningStart) {
+                    const miningStart = userData.lastMiningStart.toDate();
+                    const now = new Date();
+                    const miningDuration = (now - miningStart) / 1000; // in seconds
+                    
+                    if (miningDuration < 86400) { // Less than 24 hours
+                        startMiningFromPrevious(miningStart);
+                    } else {
+                        // Reset mining if it's been more than 24 hours
+                        await db.collection('users').doc(uid).update({
+                            isMining: false,
+                            lastMiningStart: null
+                        });
+                    }
+                }
+            }
+        }
+
+        function loadEarningsHistory(uid) {
+            // This would query the earnings collection for this user
+            // For now, we'll just add some placeholder data
+            earningsTable.innerHTML = `
+                <tr>
+                    <td>${new Date().toLocaleDateString()}</td>
+                    <td>5.2 TLM</td>
+                    <td>Mining</td>
+                    <td><span class="badge badge-success">Completed</span></td>
+                </tr>
+                <tr>
+                    <td>${new Date(Date.now() - 86400000).toLocaleDateString()}</td>
+                    <td>4.8 TLM</td>
+                    <td>Mining</td>
+                    <td><span class="badge badge-success">Completed</span></td>
+                </tr>
+                <tr>
+                    <td>${new Date(Date.now() - 172800000).toLocaleDateString()}</td>
+                    <td>1.5 TLM</td>
+                    <td>Referral</td>
+                    <td><span class="badge badge-success">Completed</span></td>
+                </tr>
+            `;
+        }
+
+        function startMining() {
+            if (!currentUser) {
+                showErrorMessage('Please login to start mining');
+                return;
+            }
+            
+            isMining = true;
+            miningStartTime = new Date();
+            startMiningBtn.classList.add('hidden');
+            stopMiningBtn.classList.remove('hidden');
+            
+            // Save mining state to Firestore
+            db.collection('users').doc(currentUser.uid).update({
+                isMining: true,
+                lastMiningStart: new Date()
+            });
+            
+            // Update mining display every second
+            miningInterval = setInterval(updateMiningDisplay, 1000);
+            
+            showSuccessMessage('Mining started!');
+        }
+
+        function startMiningFromPrevious(startTime) {
+            isMining = true;
+            miningStartTime = startTime;
+            startMiningBtn.classList.add('hidden');
+            stopMiningBtn.classList.remove('hidden');
+            
+            miningInterval = setInterval(updateMiningDisplay, 1000);
+            showSuccessMessage('Mining resumed from previous session!');
+        }
+
+        function stopMining() {
+            isMining = false;
+            clearInterval(miningInterval);
+            startMiningBtn.classList.remove('hidden');
+            stopMiningBtn.classList.add('hidden');
+            
+            // Calculate and save earnings
+            const miningEndTime = new Date();
+            const miningDuration = (miningEndTime - miningStartTime) / 3600000; // in hours
+            const earnings = miningDuration * systemSettings.miningRate;
+            
+            if (earnings > 0) {
+                updateUserBalance(earnings);
+                addEarningRecord(earnings, 'mining');
+                miningDisplay.textContent = '0 TLM';
+                miningProgress.style.width = '0%';
+                showSuccessMessage(`Mining stopped! You earned ${earnings.toFixed(2)} TLM`);
+            }
+            
+            // Update mining state in Firestore
+            db.collection('users').doc(currentUser.uid).update({
+                isMining: false,
+                lastMiningStart: null
+            });
+        }
+
+        function updateMiningDisplay() {
+            if (!isMining) return;
+            
+            const currentTime = new Date();
+            const miningDuration = (currentTime - miningStartTime) / 1000; // in seconds
+            const earnings = (miningDuration / 3600) * systemSettings.miningRate;
+            
+            miningDisplay.textContent = earnings.toFixed(4) + ' TLM';
+            
+            // Update progress bar (resets every hour)
+            const progress = (miningDuration % 3600) / 3600 * 100;
+            miningProgress.style.width = progress + '%';
+        }
+
+        async function updateUserBalance(amount) {
+            if (!currentUser) return;
+            
+            try {
+                await db.collection('users').doc(currentUser.uid).update({
+                    balance: firebase.firestore.FieldValue.increment(amount),
+                    totalMined: firebase.firestore.FieldValue.increment(amount)
+                });
+                
+                // Reload user data to update UI
+                await loadUserData(currentUser.uid);
+            } catch (error) {
+                console.error('Error updating balance:', error);
+            }
+        }
+
+        async function addEarningRecord(amount, type) {
+            if (!currentUser) return;
+            
+            try {
+                await db.collection('earnings').add({
+                    userId: currentUser.uid,
+                    amount: amount,
+                    type: type,
+                    date: new Date(),
+                    status: 'completed'
+                });
+            } catch (error) {
+                console.error('Error adding earning record:', error);
+            }
+        }
+
+        function copyReferralLink() {
+            referralLink.select();
+            document.execCommand('copy');
+            showSuccessMessage('Referral link copied to clipboard!');
+        }
+
+        async function handleWithdrawal() {
+            const amount = parseFloat(document.getElementById('withdraw-amount').value);
+            const walletAddress = document.getElementById('wallet-address').value;
+            
+            if (!amount || amount < systemSettings.withdrawalMin) {
+                showErrorMessage(`Minimum withdrawal is ${systemSettings.withdrawalMin} TLM`);
+                return;
+            }
+            
+            if (!walletAddress) {
+                showErrorMessage('Please enter your wallet address');
+                return;
+            }
+            
+            if (amount > userData.balance) {
+                showErrorMessage('Insufficient balance');
+                return;
+            }
+            
+            try {
+                // Create withdrawal request
+                await db.collection('withdrawals').add({
+                    userId: currentUser.uid,
+                    username: userData.username,
+                    amount: amount,
+                    walletAddress: walletAddress,
+                    date: new Date(),
+                    status: 'pending'
+                });
+                
+                // Deduct from user balance
+                await db.collection('users').doc(currentUser.uid).update({
+                    balance: firebase.firestore.FieldValue.increment(-amount)
+                });
+                
+                // Clear form
+                document.getElementById('withdraw-amount').value = '';
+                document.getElementById('wallet-address').value = '';
+                
+                showSuccessMessage('Withdrawal request submitted!');
+                
+                // Reload user data
+                await loadUserData(currentUser.uid);
+            } catch (error) {
+                showErrorMessage('Withdrawal failed: ' + error.message);
+            }
+        }
+
+        function showAdminPanel() {
+            userDashboard.classList.add('hidden');
+            adminPanel.classList.remove('hidden');
+            loadAdminData();
+        }
+
+        function showUserDashboard() {
+            adminPanel.classList.add('hidden');
+            userDashboard.classList.remove('hidden');
+        }
+
+        async function loadAdminData() {
+            // Load system statistics
+            const usersSnapshot = await db.collection('users').get();
+            const totalUsers = usersSnapshot.size;
+            
+            let activeMiners = 0;
+            let totalMined = 0;
+            usersSnapshot.forEach(doc => {
+                const userData = doc.data();
+                totalMined += userData.totalMined || 0;
+                if (userData.isMining) activeMiners++;
+            });
+            
+            totalUsersEl.textContent = totalUsers;
+            activeMinersEl.textContent = activeMiners;
+            totalMinedEl.textContent = totalMined.toFixed(2);
+            systemBalanceEl.textContent = (totalMined * 0.1).toFixed(2) + ' TLM'; // 10% system fee
+            
+            // Load users table
+            usersTable.innerHTML = '';
+            usersSnapshot.forEach(doc => {
+                const user = doc.data();
+                const statusClass = user.isActive ? 'badge-success' : 'badge-danger';
+                const statusText = user.isActive ? 'Active' : 'Inactive';
+                
+                usersTable.innerHTML += `
+                    <tr>
+                        <td>${user.username}</td>
+                        <td>${user.email}</td>
+                        <td>${user.balance || 0} TLM</td>
+                        <td><span class="badge ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" onclick="editUser('${doc.id}')">Edit</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteUser('${doc.id}')">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            // Load withdrawal requests
+            const withdrawalsSnapshot = await db.collection('withdrawals').where('status', '==', 'pending').get();
+            withdrawalsTable.innerHTML = '';
+            withdrawalsSnapshot.forEach(doc => {
+                const withdrawal = doc.data();
+                withdrawalsTable.innerHTML += `
+                    <tr>
+                        <td>${withdrawal.username}</td>
+                        <td>${withdrawal.amount} TLM</td>
+                        <td>${withdrawal.walletAddress}</td>
+                        <td>${withdrawal.date.toDate().toLocaleDateString()}</td>
+                        <td><span class="badge badge-warning">Pending</span></td>
+                        <td>
+                            <button class="btn btn-success btn-sm" onclick="approveWithdrawal('${doc.id}')">Approve</button>
+                            <button class="btn btn-danger btn-sm" onclick="rejectWithdrawal('${doc.id}')">Reject</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            // Load system settings
+            const settingsDoc = await db.collection('settings').doc('system').get();
+            if (settingsDoc.exists) {
+                systemSettings = settingsDoc.data();
+                miningRateInput.value = systemSettings.miningRate;
+                referralBonusInput.value = systemSettings.referralBonus;
+                withdrawalMinInput.value = systemSettings.withdrawalMin;
+            }
+        }
+
+        async function addUser() {
+            // In a real app, this would open a modal to add a new user
+            const username = prompt('Enter username:');
+            const email = prompt('Enter email:');
+            const password = prompt('Enter password:');
+            
+            if (username && email && password) {
+                try {
+                    const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                    const user = userCredential.user;
+                    
+                    await db.collection('users').doc(user.uid).set({
+                        username: username,
+                        email: email,
+                        balance: 0,
+                        totalMined: 0,
+                        referralCode: generateReferralCode(),
+                        joinDate: new Date(),
+                        isActive: true,
+                        isMining: false,
+                        lastMiningStart: null
+                    });
+                    
+                    showSuccessMessage('User added successfully!');
+                    loadAdminData();
+                } catch (error) {
+                    showErrorMessage('Error adding user: ' + error.message);
+                }
+            }
+        }
+
+        async function saveSettings() {
+            try {
+                await db.collection('settings').doc('system').set({
+                    miningRate: parseFloat(miningRateInput.value),
+                    referralBonus: parseFloat(referralBonusInput.value),
+                    withdrawalMin: parseFloat(withdrawalMinInput.value),
+                    lastUpdated: new Date()
+                });
+                
+                systemSettings.miningRate = parseFloat(miningRateInput.value);
+                systemSettings.referralBonus = parseFloat(referralBonusInput.value);
+                systemSettings.withdrawalMin = parseFloat(withdrawalMinInput.value);
+                
+                showSuccessMessage('Settings saved successfully!');
+            } catch (error) {
+                showErrorMessage('Failed to save settings: ' + error.message);
+            }
+        }
+
+        function updateUIForUser() {
+            loginBtn.classList.add('hidden');
+            registerBtn.classList.add('hidden');
+            logoutBtn.classList.remove('hidden');
+            userDashboard.classList.remove('hidden');
+            adminPanel.classList.add('hidden');
+        }
+
+        function updateUIForGuest() {
+            loginBtn.classList.remove('hidden');
+            registerBtn.classList.remove('hidden');
+            logoutBtn.classList.add('hidden');
+            userDashboard.classList.remove('hidden');
+            adminPanel.classList.add('hidden');
+        }
+
+        function generateReferralCode() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        function showSuccessMessage(message) {
+            alert('Success: ' + message);
+        }
+
+        function showErrorMessage(message) {
+            alert('Error: ' + message);
+        }
+
+        // Global functions for admin actions
+        window.editUser = function(userId) {
+            const newBalance = prompt('Enter new balance:');
+            if (newBalance !== null) {
+                db.collection('users').doc(userId).update({
+                    balance: parseFloat(newBalance)
+                }).then(() => {
+                    showSuccessMessage('User balance updated!');
+                    loadAdminData();
+                });
+            }
+        };
+
+        window.deleteUser = function(userId) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                db.collection('users').doc(userId).delete().then(() => {
+                    showSuccessMessage('User deleted successfully!');
+                    loadAdminData();
+                });
+            }
+        };
+
+        window.approveWithdrawal = function(withdrawalId) {
+            db.collection('withdrawals').doc(withdrawalId).update({
+                status: 'approved'
+            }).then(() => {
+                showSuccessMessage('Withdrawal approved!');
+                loadAdminData();
+            });
+        };
+
+        window.rejectWithdrawal = function(withdrawalId) {
+            db.collection('withdrawals').doc(withdrawalId).update({
+                status: 'rejected'
+            }).then(() => {
+                showSuccessMessage('Withdrawal rejected!');
+                loadAdminData();
+            });
+        };
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUIForGuest();
+        });
+    </script>
+</body>
+</html>
